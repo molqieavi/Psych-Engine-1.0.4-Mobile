@@ -12,7 +12,9 @@ haxelib install flixel-addons 3.2.1
 haxelib install flixel-tools 1.5.1
 haxelib install hscript-iris 1.1.3
 haxelib install tjson 1.4.0
-haxelib git hxdiscord_rpc git@github.com:FunkinPortingMobile/hxdiscord_rpc-android-support master
+# Optional/private: Discord RPC is disabled on mobile in BernSlice (see Project.xml),
+# so failing to fetch this private repo must not break the build.
+GIT_TERMINAL_PROMPT=0 haxelib git hxdiscord_rpc https://github.com/FunkinPortingMobile/hxdiscord_rpc-android-support.git master || echo "Skipping optional hxdiscord_rpc (not needed for BernSlice mobile build)"
 haxelib install hxvlc 2.0.1 --skip-dependencies
 haxelib install android-manager 1.0.1
 haxelib git lime https://github.com/DeveloperPorting-Stuff/lime-modified main
