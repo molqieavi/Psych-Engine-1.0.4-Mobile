@@ -41,10 +41,22 @@ jobs:
           chmod +x ./setup/mobile.sh
           sh ./setup/mobile.sh 2>&1 | awk '!/[0-9.]+MB \/ [0-9.]+MB \([0-9]+%\)/'
 
+      # NOT "haxelib git": this haxelib version shallow-clones by default,
+      # so the pinned older hxcpp commit is not present to check out
+      # ("fatal: unable to read tree", runs #5 and the v2 rerun, with and
+      # without --quiet). Clone the full history manually, check out the
+      # exact pinned commit, and register it with "haxelib dev" instead.
+      # The full clone takes longer than the old 3-second failure; that
+      # is expected, not stuck. Progress lines are filtered, errors are
+      # not, and pipefail + set -e make any failure fail the step.
       - name: Install hxcpp
         shell: bash
         run: |
-          haxelib git hxcpp https://github.com/FunkinCrew/hxcpp 5932340d095a7eea8635fe4d1355f1c0efd0b3c2 2>&1 | awk '!/[0-9.]+MB \/ [0-9.]+MB \([0-9]+%\)/'
+          set -eo pipefail
+          rm -rf "$HOME/hxcpp-src"
+          git clone https://github.com/FunkinCrew/hxcpp "$HOME/hxcpp-src" 2>&1 | awk '!/[0-9.]+MB \/ [0-9.]+MB \([0-9]+%\)/ && !/^(remote: )?(Counting|Compressing|Receiving|Resolving|Updating files).*%/'
+          git -C "$HOME/hxcpp-src" checkout -q 5932340d095a7eea8635fe4d1355f1c0efd0b3c2
+          haxelib dev hxcpp "$HOME/hxcpp-src"
 
       - name: Rebuild hxcpp
         shell: bash
