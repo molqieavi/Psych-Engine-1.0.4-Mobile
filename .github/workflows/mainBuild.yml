@@ -25,8 +25,6 @@ jobs:
         with:
           haxe-version: ${{ env.HAXE_VER }}
           
-      - name: Authenticate Git for Private Repositories
-        run: git config --global url."https://${{ secrets.ORG_PAT_TOKEN }}@github.com/".insteadOf "git@github.com:"
 
       - name: Install Libraries
         run: |
@@ -48,7 +46,7 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: PsychEngine-Android
+          name: BernSlice-Android
           path: export/release/android/bin/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -64,8 +62,6 @@ jobs:
         with:
           haxe-version: ${{ env.HAXE_VER }}
           
-      - name: Authenticate Git for Private Repositories
-        run: git config --global url."https://${{ secrets.ORG_PAT_TOKEN }}@github.com/".insteadOf "git@github.com:"
           
       - name: Install Libraries
         run: |
@@ -82,17 +78,17 @@ jobs:
       - name: Making ipa file
         run: |
           brew install ldid
-          cd export/release/ios/build/Release-iphoneos/PsychMobile1.0.4.app
-          ldid -S../../../PsychMobile1.0.4/PsychMobile1.0.4.entitlements PsychMobile1.0.4
+          cd export/release/ios/build/Release-iphoneos/BernSlice.app
+          ldid -S../../../BernSlice/BernSlice.entitlements BernSlice
           cd ..
           mkdir Payload
-          mv PsychMobile1.0.4.app Payload
-          zip -r PsychMobile1.0.4.ipa Payload
+          mv BernSlice.app Payload
+          zip -r BernSlice.ipa Payload
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: PsychEngine-iOS
+          name: BernSlice-iOS
           path: export/release/ios/build/Release-iphoneos/*.ipa
           if-no-files-found: error
           
@@ -109,8 +105,6 @@ jobs:
         with:
           haxe-version: ${{ env.HAXE_VER }}
           
-      - name: Authenticate Git for Private Repositories
-        run: git config --global url."https://${{ secrets.ORG_PAT_TOKEN }}@github.com/".insteadOf "git@github.com:"
       # Runs a set of commands using the runners shell
       - name: Install Haxelib
         run: |
@@ -126,7 +120,7 @@ jobs:
       - name: Publish Artifact
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: PsychEngine-Linux
+          name: BernSlice-Linux
           path: 'export/release/linux/bin'
   windows:
     name: Build Windows
@@ -140,8 +134,6 @@ jobs:
         with:
           haxe-version: ${{ env.HAXE_VER }}
           
-      - name: Authenticate Git for Private Repositories
-        run: git config --global url."https://${{ secrets.ORG_PAT_TOKEN }}@github.com/".insteadOf "git@github.com:"
       # Runs a set of commands using the runners shell
       - name: Install Haxelib
         run: |
@@ -155,7 +147,7 @@ jobs:
       - name: Publish Artifact
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: PsychEngine-Windows
+          name: BernSlice-Windows
           path: export/release/windows/bin
   mac:
     name: Build MacOS
@@ -169,8 +161,6 @@ jobs:
         with:
           haxe-version: ${{ env.HAXE_VER }}
           
-      - name: Authenticate Git for Private Repositories
-        run: git config --global url."https://${{ secrets.ORG_PAT_TOKEN }}@github.com/".insteadOf "git@github.com:"
       # Runs a set of commands using the runners shell
       - name: Install Haxelib
         run: |
@@ -186,5 +176,5 @@ jobs:
       - name: Publish Artifact
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: PsychEngine-MacOS
+          name: BernSlice-MacOS
           path: export/release/macos/bin
