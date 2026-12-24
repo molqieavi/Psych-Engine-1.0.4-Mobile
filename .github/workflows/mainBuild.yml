@@ -44,18 +44,33 @@ jobs:
       # NOT "haxelib git": this haxelib version shallow-clones by default,
       # so the pinned older hxcpp commit is not present to check out
       # ("fatal: unable to read tree", runs #5 and the v2 rerun, with and
-      # without --quiet). Clone the full history manually, check out the
-      # exact pinned commit, and register it with "haxelib dev" instead.
-      # The full clone takes longer than the old 3-second failure; that
-      # is expected, not stuck. Progress lines are filtered, errors are
-      # not, and pipefail + set -e make any failure fail the step.
+      # without --quiet). Worse, the v3 full clone proved the pinned
+      # commit is not in FunkinCrew/hxcpp history at all anymore
+      # (upstream history was rewritten; same fatal error, exit 128).
+      # So: clone in full, then a fallback chain that prefers the exact
+      # pin — checkout it, else fetch it directly by SHA (GitHub may
+      # still serve the dangling object), else warn loudly and use the
+      # cloned default-branch HEAD, printing its commit so the log
+      # records exactly which hxcpp was used. Clone or "haxelib dev"
+      # failures still fail the step; only the checkout has fallbacks.
+      # Progress lines are filtered, errors are not.
       - name: Install hxcpp
         shell: bash
         run: |
           set -eo pipefail
+          PIN=5932340d095a7eea8635fe4d1355f1c0efd0b3c2
           rm -rf "$HOME/hxcpp-src"
           git clone https://github.com/FunkinCrew/hxcpp "$HOME/hxcpp-src" 2>&1 | awk '!/[0-9.]+MB \/ [0-9.]+MB \([0-9]+%\)/ && !/^(remote: )?(Counting|Compressing|Receiving|Resolving|Updating files).*%/'
-          git -C "$HOME/hxcpp-src" checkout -q 5932340d095a7eea8635fe4d1355f1c0efd0b3c2
+          if git -C "$HOME/hxcpp-src" checkout -q "$PIN" 2>/dev/null; then
+            echo "hxcpp: using pinned commit $PIN"
+          elif git -C "$HOME/hxcpp-src" fetch -q origin "$PIN" && git -C "$HOME/hxcpp-src" checkout -q FETCH_HEAD; then
+            echo "hxcpp: pinned commit $PIN fetched directly by SHA"
+          else
+            echo "::warning::Pinned hxcpp commit $PIN is unreachable upstream (history rewritten). Falling back to FunkinCrew/hxcpp default-branch HEAD."
+            # HEAD never moved (both checkouts failed), so we are still
+            # on the cloned default branch.
+            echo "hxcpp: fallback HEAD is $(git -C "$HOME/hxcpp-src" rev-parse HEAD)"
+          fi
           haxelib dev hxcpp "$HOME/hxcpp-src"
 
       - name: Rebuild hxcpp
