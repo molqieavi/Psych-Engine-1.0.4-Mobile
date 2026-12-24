@@ -111,7 +111,8 @@ class TitleState extends MusicBeatState
 		#end
 	}
 
-	var logoBl:FlxSprite;
+	var logoBl:FlxSprite; // BernSlice purple guy (replaces the FNF logo)
+	var logoBaseScale:Float = 1;
 	var gfDance:FlxSprite;
 	var danceLeft:Bool = false;
 	var titleText:FlxSprite;
@@ -127,13 +128,14 @@ class TitleState extends MusicBeatState
 		#if TITLE_SCREEN_EASTER_EGG easterEggData(); #end
 		Conductor.bpm = musicBPM;
 
-		logoBl = new FlxSprite(logoPosition.x, logoPosition.y);
-		logoBl.frames = Paths.getSparrowAtlas('logoBumpin');
+		// BernSlice v0.2: purple guy instead of the FRIDAY NIGHT FUNKIN logo.
+		// Fixed position/size on the left (title JSON logo coords are ignored
+		// for this sprite so a mod title JSON can't misplace him).
+		logoBl = new FlxSprite(55, 25).loadGraphic(Paths.image('bernslicePurpleGuy'));
 		logoBl.antialiasing = ClientPrefs.data.antialiasing;
-
-		logoBl.animation.addByPrefix('bump', 'logo bumpin', 24, false);
-		logoBl.animation.play('bump');
+		logoBl.setGraphicSize(0, 525);
 		logoBl.updateHitbox();
+		logoBaseScale = logoBl.scale.x;
 
 		gfDance = new FlxSprite(gfPosition.x, gfPosition.y);
 		gfDance.antialiasing = ClientPrefs.data.antialiasing;
@@ -502,7 +504,12 @@ class TitleState extends MusicBeatState
 		super.beatHit();
 
 		if(logoBl != null)
-			logoBl.animation.play('bump', true);
+		{
+			// Beat bump: quick scale pulse, like the old logo bump.
+			FlxTween.cancelTweensOf(logoBl.scale);
+			logoBl.scale.set(logoBaseScale * 1.06, logoBaseScale * 1.06);
+			FlxTween.tween(logoBl.scale, {x: logoBaseScale, y: logoBaseScale}, 0.28, {ease: FlxEase.quadOut});
+		}
 
 		if(gfDance != null)
 		{

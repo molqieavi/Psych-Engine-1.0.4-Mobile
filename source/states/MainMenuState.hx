@@ -56,6 +56,7 @@ class MainMenuState extends MusicBeatState
 
 		var yScroll:Float = 0.25;
 		var bg:FlxSprite = new FlxSprite(-80).loadGraphic(Paths.image('menuBG'));
+		bg.color = 0xFF9D6BFF; // BernSlice purple tint
 		bg.antialiasing = ClientPrefs.data.antialiasing;
 		bg.scrollFactor.set(0, yScroll);
 		bg.setGraphicSize(Std.int(bg.width * 1.175));
@@ -63,7 +64,7 @@ class MainMenuState extends MusicBeatState
 		bg.screenCenter();
 		add(bg);
 
-		camFollow = new FlxObject(0, 0, 1, 1);
+		camFollow = new FlxObject(640, 360, 1, 1);
 		add(camFollow);
 
 		magenta = new FlxSprite(-80).loadGraphic(Paths.image('menuDesat'));
@@ -73,28 +74,46 @@ class MainMenuState extends MusicBeatState
 		magenta.updateHitbox();
 		magenta.screenCenter();
 		magenta.visible = false;
-		magenta.color = 0xFFfd719b;
+		magenta.color = 0xFF8A2BE2; // BernSlice purple flash
 		add(magenta);
+
+		// BernSlice v0.2: purple guy BIG on the right side.
+		var purpleGuy:FlxSprite = new FlxSprite().loadGraphic(Paths.image('bernslicePurpleGuy'));
+		purpleGuy.antialiasing = ClientPrefs.data.antialiasing;
+		purpleGuy.setGraphicSize(0, 695);
+		purpleGuy.updateHitbox();
+		purpleGuy.x = FlxG.width - purpleGuy.width - 25;
+		purpleGuy.y = FlxG.height - purpleGuy.height - 10;
+		purpleGuy.scrollFactor.set();
+		add(purpleGuy);
 
 		menuItems = new FlxTypedGroup<FlxSprite>();
 		add(menuItems);
 
+		// BernSlice v0.2: menu items as a vertical list on the LEFT.
 		for (num => option in optionShit)
 		{
-			var item:FlxSprite = createMenuItem(option, 0, (num * 140) + 90);
-			item.y += (4 - optionShit.length) * 70; // Offsets for when you have anything other than 4 items
-			item.screenCenter(X);
+			var item:FlxSprite = createMenuItem(option, 45, 50 + (num * 118));
+			item.setGraphicSize(Std.int(item.width * 0.72));
+			item.updateHitbox();
 		}
 
+		// Achievements/Options sit in a row under the left menu,
+		// so the right side stays clear for the purple guy.
 		if (leftOption != null)
-			leftItem = createMenuItem(leftOption, 60, 490);
+		{
+			leftItem = createMenuItem(leftOption, 45, 528);
+			leftItem.setGraphicSize(Std.int(leftItem.width * 0.55));
+			leftItem.updateHitbox();
+		}
 		if (rightOption != null)
 		{
-			rightItem = createMenuItem(rightOption, FlxG.width - 60, 490);
-			rightItem.x -= rightItem.width;
+			rightItem = createMenuItem(rightOption, leftOption != null ? 215 : 45, 528);
+			rightItem.setGraphicSize(Std.int(rightItem.width * 0.55));
+			rightItem.updateHitbox();
 		}
 
-		var psychVer:FlxText = new FlxText(12, FlxG.height - 44, 0, "BernSlice v0.1.0 (Psych Engine v" + psychEngineVersion + ")", 12);
+		var psychVer:FlxText = new FlxText(12, FlxG.height - 44, 0, "BernSlice v0.2.0 (Psych Engine v" + psychEngineVersion + ")", 12);
 		psychVer.scrollFactor.set();
 		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(psychVer);
@@ -387,6 +406,9 @@ class MainMenuState extends MusicBeatState
 		}
 		selectedItem.animation.play('selected');
 		selectedItem.centerOffsets();
-		camFollow.y = selectedItem.getGraphicMidpoint().y;
+		// BernSlice v0.2: keep the camera near center so the left menu
+		// and the purple guy never drift off-screen.
+		camFollow.x = 640;
+		camFollow.y = FlxMath.bound(selectedItem.getGraphicMidpoint().y, 320, 400);
 	}
 }
